@@ -532,10 +532,11 @@
     <button class="tool-btn" onclick="openIcebreaker()" title="破冰提問">🎲 破冰</button>
     <button class="tool-btn red-toggle" id="redFocusBtn" onclick="toggleRedFocus()" title="紅字透視（R）">🔴 紅字</button>
     <button class="tool-btn" onclick="toggleFullscreen()">⛶</button>
-    <div class="timer-box" title="可切換 30 分或 40 分倒數">
-      <span class="timer-display" id="timerDisplay">40:00</span>
+    <div class="timer-box" title="點擊時間或「調時間」可自訂分鐘數，時間到自動跳出休息提醒">
+      <span class="timer-display" id="timerDisplay" onclick="openTimerModal()" style="cursor:pointer;" title="點擊自訂時間">40:00</span>
       <button class="timer-btn" id="timerToggle" onclick="toggleTimer()">開始</button>
       <button class="timer-btn" id="timerPresetBtn" onclick="switchTimerPreset()">切30分</button>
+      <button class="timer-btn" onclick="openTimerModal()" title="自訂上課時間與休息提醒">⚙️</button>
       <button class="timer-btn" onclick="resetTimer()">重設</button>
     </div>
   </div>
@@ -776,6 +777,70 @@
   </div>
 </div>
 
+<!-- ⏱️ 自訂上課時間彈窗 -->
+<div class="modal-backdrop" id="timerModal" onclick="if(event.target===this) closeTimerModal()" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:520px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <span class="brand-badge" style="font-size:0.9rem; padding:5px 14px;">⏱️ 講師自訂上課時間與休息提醒</span>
+      <button class="ghost-btn" onclick="closeTimerModal()">✕ 關閉</button>
+    </div>
+
+    <div style="font-size:0.92rem; color:#cbd5e1; font-weight:800; margin-bottom:8px;">⚡ 快速套用常用節數：</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+      <button class="ghost-btn" onclick="setCustomInput(15)">15 分</button>
+      <button class="ghost-btn" onclick="setCustomInput(20)">20 分</button>
+      <button class="ghost-btn" onclick="setCustomInput(30)">30 分</button>
+      <button class="ghost-btn" onclick="setCustomInput(40)">40 分</button>
+      <button class="ghost-btn" onclick="setCustomInput(50)">50 分</button>
+      <button class="ghost-btn" onclick="setCustomInput(60)">60 分</button>
+    </div>
+
+    <div style="background:rgba(15,23,42,0.85); border:1.5px solid var(--border); border-radius:14px; padding:14px; margin-bottom:14px;">
+      <div style="font-size:0.92rem; color:#fde047; font-weight:900; margin-bottom:8px;">🎚️ 自行輸入上課分鐘數（1～180 分鐘）：</div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button class="ghost-btn" onclick="adjustCustomInput(-5)">－5 分</button>
+        <input id="customMinsInput" type="number" min="1" max="180" value="40" style="width:92px; text-align:center; font-size:1.35rem; font-weight:900; background:#0b1120; color:#fde047; border:2px solid var(--amber); border-radius:10px; padding:6px 8px;" />
+        <span style="font-weight:900; color:#e2e8f0;">分鐘</span>
+        <button class="ghost-btn" onclick="adjustCustomInput(5)">＋5 分</button>
+        <button class="ghost-btn" style="margin-left:auto; border-color:#38bdf8; color:#7dd3fc;" onclick="addLiveMinutes(5)">⚡ 課中直接 +5 分</button>
+      </div>
+    </div>
+
+    <div style="background:rgba(15,23,42,0.85); border:1.5px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:16px; display:flex; flex-direction:column; gap:8px;">
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.94rem; font-weight:800; color:#e2e8f0; cursor:pointer;">
+        <input type="checkbox" id="breakSoundChk" checked style="width:18px; height:18px;" />
+        🔔 時間到播放輕柔叮咚提示音＋彈出休息提醒
+      </label>
+      <input id="breakMsgInput" type="text" value="☕ 本節課時間到！建議讓學員休息 10 分鐘，起身喝水活動一下～" style="width:100%; background:#0b1120; color:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:0.92rem; font-weight:700;" />
+    </div>
+
+    <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+      <button class="ghost-btn" onclick="applyCustomTimer(false)">套用時間</button>
+      <button class="cta-btn" style="padding:9px 20px;" onclick="applyCustomTimer(true)">▶ 套用並立即開始倒數</button>
+    </div>
+  </div>
+</div>
+
+<!-- ☕ 時間到：學員休息提醒彈窗 -->
+<div class="modal-backdrop" id="breakAlertModal" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:580px; text-align:center; border-color:#22c55e;">
+    <div style="font-size:3.6rem; line-height:1; margin-bottom:8px;">☕</div>
+    <h2 style="font-size:clamp(1.6rem,3vw,2.1rem); font-weight:900; color:#fde047; margin-bottom:10px;">本節課時間到囉！</h2>
+    <div id="breakAlertText" style="font-size:1.2rem; color:#f8fafc; font-weight:800; line-height:1.55; margin-bottom:16px;">
+      ☕ 本節課時間到！建議讓學員休息 10 分鐘，起身喝水活動一下～
+    </div>
+    <div id="breakClockBox" style="display:none; background:rgba(15,23,42,0.92); border:2px solid #22c55e; border-radius:16px; padding:16px; margin-bottom:16px;">
+      <div style="font-size:0.96rem; color:#86efac; font-weight:900; margin-bottom:4px;">🌿 下課休息倒數中（時間到請準時回座）</div>
+      <div id="breakClockDisplay" style="font-size:clamp(2.8rem,7vh,4.2rem); font-weight:900; color:#fde047; letter-spacing:3px;">10:00</div>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="cta-btn" style="padding:10px 18px; background:linear-gradient(135deg,#16a34a,#0d9488); color:#fff;" id="startBreakBtn" onclick="startBreakCountdown(10)">☕ 啟動 10 分鐘下課休息倒數</button>
+      <button class="ghost-btn" onclick="extendClassFromAlert(5)">➕ 再延長 5 分鐘繼續講</button>
+      <button class="ghost-btn" onclick="closeBreakAlert()">✕ 知道了，關閉提醒</button>
+    </div>
+  </div>
+</div>
+
 <!-- 🎯 投影雷射筆 -->
 <div class="laser-dot" id="laserDot" aria-hidden="true"></div>
 
@@ -800,6 +865,30 @@
   }
 
   let presetMins = 40, timeLeft = 40 * 60, timerId = null;
+  let breakTimerId = null, breakSecsLeft = 600;
+
+  function playGentleChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const notes = [523.25, 659.25, 783.99]; // C5 -> E5 -> G5 輕柔叮咚
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.22 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.22 + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.22);
+        osc.stop(ctx.currentTime + i * 0.22 + 0.6);
+      });
+    } catch (e) {}
+  }
+
   function renderTimer() {
     const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
     const s = String(timeLeft % 60).padStart(2, '0');
@@ -807,13 +896,30 @@
     el.textContent = `${m}:${s}`;
     el.style.color = timeLeft <= 300 ? '#ef4444' : '#f59e0b';
   }
+  function onClassTimeUp() {
+    clearInterval(timerId); timerId = null;
+    document.getElementById('timerToggle').textContent = '時間到';
+    const chk = document.getElementById('breakSoundChk');
+    if (!chk || chk.checked) {
+      playGentleChime();
+      const msg = document.getElementById('breakMsgInput')?.value?.trim() || '☕ 本節課時間到！建議讓學員休息 10 分鐘，起身喝水活動一下～';
+      document.getElementById('breakAlertText').textContent = msg;
+      document.getElementById('breakClockBox').style.display = 'none';
+      document.getElementById('startBreakBtn').style.display = 'inline-flex';
+      document.getElementById('breakAlertModal').classList.add('open');
+    }
+  }
   function toggleTimer() {
     const btn = document.getElementById('timerToggle');
     if (timerId) { clearInterval(timerId); timerId = null; btn.textContent = '繼續'; }
     else {
+      if (timeLeft <= 0) { timeLeft = presetMins * 60; renderTimer(); }
       timerId = setInterval(() => {
-        if (timeLeft > 0) { timeLeft--; renderTimer(); }
-        else { clearInterval(timerId); timerId = null; btn.textContent = '時間到'; }
+        if (timeLeft > 0) {
+          timeLeft--;
+          renderTimer();
+          if (timeLeft === 0) onClassTimeUp();
+        }
       }, 1000);
       btn.textContent = '暫停';
     }
@@ -826,7 +932,74 @@
   function switchTimerPreset() {
     presetMins = presetMins === 40 ? 30 : 40;
     document.getElementById('timerPresetBtn').textContent = presetMins === 40 ? '切30分' : '切40分';
+    const inp = document.getElementById('customMinsInput');
+    if (inp) inp.value = presetMins;
     resetTimer();
+  }
+
+  function openTimerModal() {
+    const inp = document.getElementById('customMinsInput');
+    if (inp) inp.value = Math.max(1, Math.round(timeLeft / 60) || presetMins);
+    document.getElementById('timerModal').classList.add('open');
+  }
+  function closeTimerModal() {
+    document.getElementById('timerModal').classList.remove('open');
+  }
+  function setCustomInput(m) {
+    document.getElementById('customMinsInput').value = m;
+  }
+  function adjustCustomInput(delta) {
+    const inp = document.getElementById('customMinsInput');
+    const cur = parseInt(inp.value, 10) || 30;
+    inp.value = Math.max(1, Math.min(180, cur + delta));
+  }
+  function applyCustomTimer(autoStart) {
+    const raw = parseInt(document.getElementById('customMinsInput').value, 10);
+    const mins = isNaN(raw) ? 40 : Math.max(1, Math.min(180, raw));
+    presetMins = mins;
+    document.getElementById('timerPresetBtn').textContent = presetMins === 40 ? '切30分' : '切40分';
+    resetTimer();
+    closeTimerModal();
+    if (autoStart) toggleTimer();
+  }
+  function addLiveMinutes(delta) {
+    timeLeft = Math.max(60, timeLeft + delta * 60);
+    renderTimer();
+    closeTimerModal();
+  }
+
+  function startBreakCountdown(mins) {
+    clearInterval(breakTimerId);
+    breakSecsLeft = mins * 60;
+    document.getElementById('breakClockBox').style.display = 'block';
+    document.getElementById('startBreakBtn').style.display = 'none';
+    const updateBreak = () => {
+      const m = String(Math.floor(breakSecsLeft / 60)).padStart(2, '0');
+      const s = String(breakSecsLeft % 60).padStart(2, '0');
+      document.getElementById('breakClockDisplay').textContent = `${m}:${s}`;
+    };
+    updateBreak();
+    breakTimerId = setInterval(() => {
+      if (breakSecsLeft > 0) {
+        breakSecsLeft--;
+        updateBreak();
+        if (breakSecsLeft === 0) {
+          clearInterval(breakTimerId); breakTimerId = null;
+          playGentleChime();
+          document.getElementById('breakClockDisplay').textContent = '準備上課！';
+        }
+      }
+    }, 1000);
+  }
+  function extendClassFromAlert(mins) {
+    closeBreakAlert();
+    timeLeft = mins * 60;
+    renderTimer();
+    toggleTimer();
+  }
+  function closeBreakAlert() {
+    clearInterval(breakTimerId); breakTimerId = null;
+    document.getElementById('breakAlertModal').classList.remove('open');
   }
 
   // ===== 雷射筆（L）、紅字透視（R）、破冰提問 =====
@@ -885,12 +1058,16 @@
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     const iceOpen = document.getElementById('icebreakerModal').classList.contains('open');
     const qrOpen = document.getElementById('qrPollModal').classList.contains('open');
+    const tmOpen = document.getElementById('timerModal').classList.contains('open');
+    const brkOpen = document.getElementById('breakAlertModal').classList.contains('open');
+    if (e.key === 'Escape' && brkOpen) { closeBreakAlert(); return; }
+    if (e.key === 'Escape' && tmOpen) { closeTimerModal(); return; }
     if (e.key === 'Escape' && qrOpen) { closeQrPollModal(); return; }
     if (e.key === 'Escape' && iceOpen) { closeIcebreaker(); return; }
     if (e.key === 'l' || e.key === 'L') { toggleLaserMode(); return; }
     if (e.key === 'r' || e.key === 'R') { toggleRedFocus(); return; }
-    if (e.code === 'Space' && currentStep === 2 && !iceOpen && !qrOpen) { e.preventDefault(); handleRxClick(); return; }
-    if (iceOpen || qrOpen) return;
+    if (e.code === 'Space' && currentStep === 2 && !iceOpen && !qrOpen && !tmOpen && !brkOpen) { e.preventDefault(); handleRxClick(); return; }
+    if (iceOpen || qrOpen || tmOpen || brkOpen) return;
     if (e.key === 'ArrowRight') nextStep();
     if (e.key === 'ArrowLeft') prevStep();
   });
