@@ -1181,11 +1181,17 @@
         <text x="232" y="135" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="900">鄰車突然減速</text>
         <rect x="75" y="178" width="90" height="42" rx="9" fill="#38bdf8"/>
         <text x="120" y="203" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="900">你（想超車）</text>
+        <path d="M168 199 L210 199" stroke="#38bdf8" stroke-width="4" stroke-dasharray="5 4"/>
+        <polygon points="218,199 205,192 205,206" fill="#38bdf8"/>
         ${rev ? `
           <polygon points="165,190 290,106 375,106 375,205" fill="rgba(239,68,68,0.35)" stroke="#ef4444" stroke-width="2" class="warn-blink"/>
-          <path d="M330 70 L330 205" stroke="#ef4444" stroke-width="5" stroke-dasharray="7 5"/>
-          <circle cx="330" cy="195" r="16" fill="#ef4444" stroke="#fde047" stroke-width="3"/>
-          <text x="330" y="200" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">衝出!</text>
+          <text x="330" y="68" text-anchor="middle" fill="#fde047" font-size="12" font-weight="900">橫向人車</text>
+          <path d="M330 76 L330 164" stroke="#ef4444" stroke-width="5" stroke-dasharray="7 5"/>
+          <polygon points="330,176 319,158 341,158" fill="#fde047" stroke="#ef4444" stroke-width="2"/>
+          <circle cx="330" cy="196" r="17" fill="#ef4444" stroke="#fde047" stroke-width="3"/>
+          <text x="330" y="201" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">衝出!</text>
+          <path d="M330 216 L330 236" stroke="#fde047" stroke-width="4"/>
+          <polygon points="330,247 321,233 339,233" fill="#fde047"/>
           <text x="230" y="42" text-anchor="middle" fill="#fca5a5" font-size="18" font-weight="900">🚨 動體死角！鄰車停下來是在讓橫向人車！</text>
         ` : `<text x="230" y="42" text-anchor="middle" fill="#fde047" font-size="17" font-weight="900">❓ 點擊畫面顯影：為什麼鄰車突然煞車？</text>`}
       </svg>`
@@ -1203,7 +1209,9 @@
         <text x="222" y="211" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">機車</text>
         ${rev ? `
           <rect x="100" y="174" width="260" height="54" rx="10" fill="rgba(239,68,68,0.32)" stroke="#ef4444" stroke-width="2.5" class="warn-blink"/>
-          <path d="M222 196 L222 176" stroke="#fde047" stroke-width="5"/>
+          <path d="M222 196 L222 182" stroke="#fde047" stroke-width="4"/>
+          <polygon points="222,172 214,185 230,185" fill="#fde047"/>
+          <text x="275" y="191" fill="#fde047" font-size="12" font-weight="900">↑ 氣流吸力</text>
           <text x="230" y="44" text-anchor="middle" fill="#fca5a5" font-size="17" font-weight="900">🚨 強力側向氣流吸力＋盲區！小心直接被吸進車底！</text>
         ` : `<text x="230" y="44" text-anchor="middle" fill="#fde047" font-size="17" font-weight="900">❓ 點擊畫面顯影：大貨車身旁隱藏的無形殺手！</text>`}
       </svg>`
