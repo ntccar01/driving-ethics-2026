@@ -930,6 +930,29 @@
   const pollRounds = POLLS.map(() => 1);
   const remoteVotes = POLLS.map(() => new Map()); // voterId -> optIdx
 
+  // ===== 方案 A：免設定 QR Code 手機即時投票（MQTT over WSS，可跨單元共用） =====
+  const MQTT_BROKERS = [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt'
+  ];
+  const LIVE_VOTE_BASE = 'https://ntccar01.github.io/road-safety-portal/vote.html';
+  let liveRoom = sessionStorage.getItem('rs_unit05_room') || '';
+  let liveBrokerIdx = 0;
+  let mqttClient = null;
+  let livePollConnected = false;
+  let mqttScriptLoaded = false;
+
+  function makeRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = '';
+    for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+  if (!liveRoom) {
+    liveRoom = makeRoomCode();
+    sessionStorage.setItem('rs_unit05_room', liveRoom);
+  }
+
   function getOptionCount(pollIdx, optIdx) {
     let remoteCnt = 0;
     remoteVotes[pollIdx].forEach(v => { if (v === optIdx) remoteCnt++; });
@@ -975,29 +998,6 @@
     publishLivePollState();
   }
   renderPoll();
-
-  // ===== 方案 A：免設定 QR Code 手機即時投票（MQTT over WSS，可跨單元共用） =====
-  const MQTT_BROKERS = [
-    'wss://broker.emqx.io:8084/mqtt',
-    'wss://broker.hivemq.com:8884/mqtt'
-  ];
-  const LIVE_VOTE_BASE = 'https://ntccar01.github.io/road-safety-portal/vote.html';
-  let liveRoom = sessionStorage.getItem('rs_unit05_room') || '';
-  let liveBrokerIdx = 0;
-  let mqttClient = null;
-  let livePollConnected = false;
-  let mqttScriptLoaded = false;
-
-  function makeRoomCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let s = '';
-    for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
-    return s;
-  }
-  if (!liveRoom) {
-    liveRoom = makeRoomCode();
-    sessionStorage.setItem('rs_unit05_room', liveRoom);
-  }
 
   function getLiveVoteUrl() {
     return `${LIVE_VOTE_BASE}?room=${encodeURIComponent(liveRoom)}&b=${liveBrokerIdx}`;
