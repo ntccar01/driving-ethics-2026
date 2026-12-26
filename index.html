@@ -266,6 +266,44 @@
   .poll-top { display: flex; justify-content: space-between; align-items: center; font-size: clamp(1.04rem, 1.8vh, 1.22rem); font-weight: 900; margin-bottom: 8px; }
   .poll-bar-bg { height: 14px; background: #0f172a; border-radius: 999px; overflow: hidden; }
   .poll-bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+  .qr-btn {
+    background: linear-gradient(135deg, #0284c7, #0d9488);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: 0.9rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.32);
+    transition: transform 0.15s, filter 0.15s;
+  }
+  .qr-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .qr-btn.live { background: linear-gradient(135deg, #16a34a, #0d9488); }
+  .qr-frame {
+    background: #ffffff;
+    padding: 14px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    margin: 4px auto;
+  }
+  .qr-frame img { width: 250px; height: 250px; display: block; border-radius: 6px; }
+  .qr-room-code {
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: #fde047;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1.5px solid rgba(250, 204, 21, 0.45);
+    padding: 4px 14px;
+    border-radius: 10px;
+  }
 
   .three-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
   .pillar {
@@ -526,9 +564,12 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap;" id="pollTabs"></div>
           <h3 id="pollQ" style="margin-top:6px;"></h3>
           <div style="display:flex; flex-direction:column; gap:10px;" id="pollOpts"></div>
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:0.9rem; color:#94a3b8; font-weight:700;">👆 請全班舉手，講師點擊選項累計票數！</span>
-            <button class="ghost-btn" onclick="resetPoll()">🔄 歸零重投</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span id="pollHintText" style="font-size:0.88rem; color:#94a3b8; font-weight:700;">👆 可請全班舉手由講師點選項加票，或開啟 QR 手機即時投票！</span>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <button class="qr-btn" id="qrLaunchBtn" onclick="openQrPollModal()">📱 QR 手機投票</button>
+              <button class="ghost-btn" onclick="resetPoll()">🔄 歸零重投</button>
+            </div>
           </div>
         </div>
         <div class="panel-card">
@@ -706,6 +747,36 @@
   </div>
 </div>
 
+<!-- 📱 QR Code 手機即時投票彈窗 -->
+<div class="modal-backdrop" id="qrPollModal" onclick="if(event.target===this) closeQrPollModal()" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:540px; text-align:center;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span class="brand-badge" style="font-size:0.86rem; padding:4px 12px;">📱 學員手機掃碼即時投票</span>
+      <button class="ghost-btn" onclick="closeQrPollModal()">✕ 關閉（保留連線）</button>
+    </div>
+
+    <div id="qrOfflineWarn" style="display:none; background:rgba(239,68,68,0.18); border:1.5px solid rgba(248,113,113,0.5); color:#fecaca; padding:12px 14px; border-radius:12px; font-size:0.95rem; font-weight:800; line-height:1.5; text-align:left;">
+      📵 目前偵測為離線環境：無網路時手機無法回傳票數，請直接關閉本視窗，改請學員舉手並點擊畫面選項累計票數！
+    </div>
+
+    <div id="qrOnlineBody" style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+      <div style="font-size:0.96rem; color:#e2e8f0; font-weight:800;">請學員打開手機相機掃描 QR Code（免裝 App、免登入、自動跟隨換題）</div>
+      <div class="qr-frame">
+        <img id="qrCodeImg" alt="即時投票 QR Code" />
+      </div>
+      <div style="display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <span class="qr-room-code" id="qrRoomCode">----</span>
+        <span id="qrConnBadge" style="font-size:0.9rem; font-weight:800; color:#fde68a;">🟡 連線建立中…</span>
+      </div>
+      <div id="qrVoteSummary" style="font-size:0.92rem; color:#5eead4; font-weight:800;">目前本題已收到手機投票：0 人（可與現場舉手點擊合併累計）</div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:4px;">
+        <button class="ghost-btn" onclick="copyQrVoteUrl()" id="copyQrUrlBtn">🔗 複製投票網址</button>
+        <button class="ghost-btn" onclick="regenerateQrRoom()">🔄 換新房間代碼</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- 🎯 投影雷射筆 -->
 <div class="laser-dot" id="laserDot" aria-hidden="true"></div>
 
@@ -814,11 +885,13 @@
   document.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     const iceOpen = document.getElementById('icebreakerModal').classList.contains('open');
+    const qrOpen = document.getElementById('qrPollModal').classList.contains('open');
+    if (e.key === 'Escape' && qrOpen) { closeQrPollModal(); return; }
     if (e.key === 'Escape' && iceOpen) { closeIcebreaker(); return; }
     if (e.key === 'l' || e.key === 'L') { toggleLaserMode(); return; }
     if (e.key === 'r' || e.key === 'R') { toggleRedFocus(); return; }
-    if (e.code === 'Space' && currentStep === 2 && !iceOpen) { e.preventDefault(); handleRxClick(); return; }
-    if (iceOpen) return;
+    if (e.code === 'Space' && currentStep === 2 && !iceOpen && !qrOpen) { e.preventDefault(); handleRxClick(); return; }
+    if (iceOpen || qrOpen) return;
     if (e.key === 'ArrowRight') nextStep();
     if (e.key === 'ArrowLeft') prevStep();
   });
@@ -854,26 +927,222 @@
     }
   ];
   let curPoll = 0;
+  const pollRounds = POLLS.map(() => 1);
+  const remoteVotes = POLLS.map(() => new Map()); // voterId -> optIdx
+
+  function getOptionCount(pollIdx, optIdx) {
+    let remoteCnt = 0;
+    remoteVotes[pollIdx].forEach(v => { if (v === optIdx) remoteCnt++; });
+    return POLLS[pollIdx].opts[optIdx].votes + remoteCnt;
+  }
+
   function renderPoll() {
     const p = POLLS[curPoll];
     document.getElementById('pollTabs').innerHTML = POLLS.map((x, i) =>
-      `<button class="ghost-btn" style="${i===curPoll?'border-color:var(--amber);color:#fde047;':''}" onclick="curPoll=${i};renderPoll()">${x.tab}</button>`
+      `<button class="ghost-btn" style="${i===curPoll?'border-color:var(--amber);color:#fde047;':''}" onclick="switchPoll(${i})">${x.tab}</button>`
     ).join('');
     document.getElementById('pollQ').textContent = p.q;
-    const total = p.opts.reduce((s, o) => s + o.votes, 0);
+    const counts = p.opts.map((_, i) => getOptionCount(curPoll, i));
+    const total = counts.reduce((s, c) => s + c, 0);
     document.getElementById('pollOpts').innerHTML = p.opts.map((o, i) => {
-      const pct = total ? Math.round((o.votes / total) * 100) : 0;
+      const c = counts[i];
+      const pct = total ? Math.round((c / total) * 100) : 0;
       return `
         <div class="poll-opt" onclick="votePoll(${i})">
-          <div class="poll-top"><span>${o.label}</span><span style="color:${o.color};">${o.votes} 票 (${pct}%)</span></div>
+          <div class="poll-top"><span>${o.label}</span><span style="color:${o.color};">${c} 票 (${pct}%)</span></div>
           <div class="poll-bar-bg"><div class="poll-bar-fill" style="width:${pct}%; background:${o.color};"></div></div>
         </div>`;
     }).join('');
     document.getElementById('pollInsight').innerHTML = p.insight;
+    const rc = remoteVotes[curPoll].size;
+    const sumEl = document.getElementById('qrVoteSummary');
+    if (sumEl) sumEl.textContent = `目前本題已收到手機投票：${rc} 人（可與現場舉手點擊合併累計）`;
+    if (livePollConnected) {
+      document.getElementById('pollHintText').textContent = `🟢 手機投票連線中（房間 ${liveRoom}｜手機已投 ${rc} 人）＋ 點擊選項可手動補票`;
+    }
+  }
+  function switchPoll(i) {
+    curPoll = i;
+    renderPoll();
+    publishLivePollState();
   }
   function votePoll(i) { POLLS[curPoll].opts[i].votes++; renderPoll(); }
-  function resetPoll() { POLLS[curPoll].opts.forEach(o => o.votes = 0); renderPoll(); }
+  function resetPoll() {
+    POLLS[curPoll].opts.forEach(o => o.votes = 0);
+    remoteVotes[curPoll].clear();
+    pollRounds[curPoll]++;
+    renderPoll();
+    publishLivePollState();
+  }
   renderPoll();
+
+  // ===== 方案 A：免設定 QR Code 手機即時投票（MQTT over WSS，可跨單元共用） =====
+  const MQTT_BROKERS = [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt'
+  ];
+  const LIVE_VOTE_BASE = 'https://ntccar01.github.io/road-safety-portal/vote.html';
+  let liveRoom = sessionStorage.getItem('rs_unit05_room') || '';
+  let liveBrokerIdx = 0;
+  let mqttClient = null;
+  let livePollConnected = false;
+  let mqttScriptLoaded = false;
+
+  function makeRoomCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = '';
+    for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+  if (!liveRoom) {
+    liveRoom = makeRoomCode();
+    sessionStorage.setItem('rs_unit05_room', liveRoom);
+  }
+
+  function getLiveVoteUrl() {
+    return `${LIVE_VOTE_BASE}?room=${encodeURIComponent(liveRoom)}&b=${liveBrokerIdx}`;
+  }
+
+  function updateQrImage() {
+    const url = getLiveVoteUrl();
+    const img = document.getElementById('qrCodeImg');
+    img.onerror = function () {
+      this.onerror = null;
+      this.src = `https://quickchart.io/qr?size=300&margin=2&text=${encodeURIComponent(url)}`;
+    };
+    img.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=${encodeURIComponent(url)}`;
+    document.getElementById('qrRoomCode').textContent = liveRoom;
+  }
+
+  function loadMqttScript(cb) {
+    if (typeof window.mqtt !== 'undefined') { mqttScriptLoaded = true; cb(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
+    s.onload = () => { mqttScriptLoaded = true; cb(); };
+    s.onerror = () => {
+      const s2 = document.createElement('script');
+      s2.src = 'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
+      s2.onload = () => { mqttScriptLoaded = true; cb(); };
+      s2.onerror = () => {
+        document.getElementById('qrConnBadge').textContent = '🔴 無法載入通訊模組（請確認網路）';
+      };
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s);
+  }
+
+  function startLivePollMqtt(idx, triedFallback) {
+    if (mqttClient) { try { mqttClient.end(true); } catch (e) {} mqttClient = null; }
+    liveBrokerIdx = idx;
+    livePollConnected = false;
+    updateQrImage();
+    document.getElementById('qrConnBadge').textContent = '🟡 連線建立中…';
+    document.getElementById('qrConnBadge').style.color = '#fde68a';
+
+    loadMqttScript(() => {
+      if (typeof window.mqtt === 'undefined') return;
+      let connected = false;
+      const timer = setTimeout(() => {
+        if (!connected && !triedFallback) {
+          startLivePollMqtt((idx + 1) % MQTT_BROKERS.length, true);
+        }
+      }, 5000);
+
+      const voteTopic = `ntccar01/road-safety/v1/${liveRoom}/vote`;
+      mqttClient = window.mqtt.connect(MQTT_BROKERS[idx], {
+        clientId: 'rs_host_' + Math.random().toString(36).slice(2, 10),
+        clean: true,
+        connectTimeout: 5000,
+        reconnectPeriod: 3000
+      });
+
+      mqttClient.on('connect', () => {
+        connected = true;
+        clearTimeout(timer);
+        livePollConnected = true;
+        updateQrImage();
+        document.getElementById('qrConnBadge').textContent = '🟢 即時連線中（可掃碼）';
+        document.getElementById('qrConnBadge').style.color = '#86efac';
+        const btn = document.getElementById('qrLaunchBtn');
+        btn.classList.add('live');
+        btn.textContent = `🟢 QR 投票中 (${liveRoom})`;
+        mqttClient.subscribe(voteTopic, { qos: 0 });
+        publishLivePollState();
+        renderPoll();
+      });
+
+      mqttClient.on('message', (topic, payload) => {
+        if (topic !== voteTopic) return;
+        try {
+          const msg = JSON.parse(payload.toString());
+          if (!msg || typeof msg.pollIdx !== 'number' || typeof msg.optIdx !== 'number') return;
+          if (msg.pollIdx < 0 || msg.pollIdx >= POLLS.length) return;
+          if ((msg.roundId || 1) !== pollRounds[msg.pollIdx]) return;
+          if (msg.optIdx < 0 || msg.optIdx >= POLLS[msg.pollIdx].opts.length) return;
+          const vid = String(msg.voterId || '');
+          if (!vid) return;
+          if (!remoteVotes[msg.pollIdx].has(vid)) {
+            remoteVotes[msg.pollIdx].set(vid, msg.optIdx);
+            renderPoll();
+          }
+        } catch (e) {}
+      });
+
+      mqttClient.on('error', () => {
+        document.getElementById('qrConnBadge').textContent = '🔴 連線受阻（建議改用手動點票）';
+        document.getElementById('qrConnBadge').style.color = '#fca5a5';
+      });
+    });
+  }
+
+  function publishLivePollState() {
+    if (!mqttClient || !livePollConnected) return;
+    const p = POLLS[curPoll];
+    const stateTopic = `ntccar01/road-safety/v1/${liveRoom}/state`;
+    const payload = JSON.stringify({
+      unit: 'UNIT 05｜駕駛道德與防禦駕駛',
+      pollIdx: curPoll,
+      roundId: pollRounds[curPoll],
+      q: p.q,
+      opts: p.opts.map(o => o.label)
+    });
+    mqttClient.publish(stateTopic, payload, { qos: 0, retain: true });
+  }
+
+  function openQrPollModal() {
+    document.getElementById('qrPollModal').classList.add('open');
+    const isOnline = navigator.onLine !== false;
+    document.getElementById('qrOfflineWarn').style.display = isOnline ? 'none' : 'block';
+    document.getElementById('qrOnlineBody').style.display = isOnline ? 'flex' : 'none';
+    if (!isOnline) return;
+    updateQrImage();
+    if (!mqttClient) {
+      startLivePollMqtt(0, false);
+    } else {
+      publishLivePollState();
+    }
+  }
+
+  function closeQrPollModal() {
+    document.getElementById('qrPollModal').classList.remove('open');
+  }
+
+  function regenerateQrRoom() {
+    liveRoom = makeRoomCode();
+    sessionStorage.setItem('rs_unit05_room', liveRoom);
+    remoteVotes.forEach(m => m.clear());
+    renderPoll();
+    startLivePollMqtt(liveBrokerIdx, false);
+  }
+
+  function copyQrVoteUrl() {
+    const url = getLiveVoteUrl();
+    navigator.clipboard?.writeText(url).then(() => {
+      const btn = document.getElementById('copyQrUrlBtn');
+      btn.textContent = '✅ 已複製網址！';
+      setTimeout(() => btn.textContent = '🔗 複製投票網址', 1800);
+    });
+  }
 
   // ===== STEP 2：Spot the Hazard 視覺尋寶 =====
   let hzRevealed = false;
