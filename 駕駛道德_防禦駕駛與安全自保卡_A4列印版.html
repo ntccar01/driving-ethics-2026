@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>駕駛道德與防禦駕駛安全自保卡（A4 列印版）</title>
+<style>
+  @page { size: A4 portrait; margin: 10mm 11mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    background: #eef2f7;
+    color: #0f172a;
+    line-height: 1.42;
+    font-size: 10.2pt;
+  }
+  .toolbar {
+    position: sticky; top: 0; z-index: 20;
+    background: #0f172a; color: #f8fafc;
+    padding: 10px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+  .toolbar .title { font-weight: 800; font-size: 14px; }
+  .toolbar .actions { display: flex; gap: 10px; }
+  .btn {
+    border: none; border-radius: 8px; padding: 7px 14px;
+    font-weight: 800; font-size: 13px; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-print { background: #38bdf8; color: #0b1120; }
+  .btn-back { background: #334155; color: #f8fafc; }
+
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 14px auto;
+    background: #ffffff;
+    padding: 10mm 11mm;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .header {
+    border-bottom: 2.5px solid #0f172a;
+    padding-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
+  }
+  .header h1 { font-size: 17pt; font-weight: 900; color: #0f172a; letter-spacing: 0.5px; }
+  .header .sub { font-size: 9pt; color: #475569; margin-top: 2px; }
+  .badge {
+    background: #0f172a; color: #fbbf24;
+    padding: 4px 10px; border-radius: 6px;
+    font-size: 9pt; font-weight: 800; white-space: nowrap;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .box {
+    border: 1.4px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 9px;
+    background: #ffffff;
+  }
+  .box.accent-blue { border-color: #0284c7; background: #f0f9ff; }
+  .box.accent-red { border-color: #dc2626; background: #fef2f2; }
+  .box.accent-amber { border-color: #d97706; background: #fffbeb; }
+  .box.accent-green { border-color: #16a34a; background: #f0fdf4; }
+
+  .box h2 {
+    font-size: 11pt; font-weight: 900; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 5px;
+    border-bottom: 1px dashed #cbd5e1; padding-bottom: 3px;
+  }
+  .box.accent-blue h2 { color: #0369a1; border-color: #7dd3fc; }
+  .box.accent-red h2 { color: #b91c1c; border-color: #fca5a5; }
+  .box.accent-amber h2 { color: #b45309; border-color: #fcd34d; }
+  .box.accent-green h2 { color: #15803d; border-color: #86efac; }
+
+  ul { padding-left: 16px; }
+  li { margin-bottom: 3px; }
+  .hl { color: #b91c1c; font-weight: 900; }
+  .hl-blue { color: #0369a1; font-weight: 800; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .pill {
+    font-size: 8.8pt; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    border: 1px solid #94a3b8; background: #f8fafc;
+  }
+  .pill.red { border-color: #ef4444; background: #fee2e2; color: #991b1b; }
+  .pill.amber { border-color: #f59e0b; background: #fef3c7; color: #92400e; }
+  .pill.green { border-color: #22c55e; background: #dcfce7; color: #166534; }
+
+  .table-mini {
+    width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 9pt;
+  }
+  .table-mini th, .table-mini td {
+    border: 1px solid #cbd5e1; padding: 3px 5px; text-align: center;
+  }
+  .table-mini th { background: #f1f5f9; font-weight: 800; }
+
+  .footer {
+    margin-top: auto;
+    border-top: 1.5px solid #cbd5e1;
+    padding-top: 5px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 8.5pt; color: #475569;
+  }
+
+  @media print {
+    body { background: #ffffff; }
+    .toolbar { display: none !important; }
+    .sheet { width: auto; min-height: auto; margin: 0; padding: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="title">🧭 道安講習 UNIT 05｜《駕駛道德與防禦駕駛安全自保卡》A4 單頁列印版</div>
+    <div class="actions">
+      <a class="btn btn-back" href="./index.html">← 返回互動課程</a>
+      <button class="btn btn-print" onclick="window.print()">🖨️ 列印 / 另存 PDF</button>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="header">
+      <div>
+        <h1>🧭 駕駛道德與防禦駕駛｜安全自保口袋卡</h1>
+        <div class="sub">道安講習 UNIT 05｜「不把命交給別人的良心，用防禦思維換全家平安」</div>
+      </div>
+      <div class="badge">A4 隨身防身卡</div>
+    </div>
+
+    <!-- 區塊 1 -->
+    <div class="box accent-blue">
+      <h2>① 駕駛道德核心：謙・忍・讓 ＋ 利他用路 5 守則</h2>
+      <div class="grid-2" style="gap:10px;">
+        <ul>
+          <li><span class="hl-blue">謙（不驕傲）</span>：不搶快、不把技術好當飆車本錢；<span class="hl">讓出路權不是認輸，是買保險</span>。</li>
+          <li><span class="hl-blue">忍（不路怒）</span>：遇插隊或按喇叭先深呼吸 3 秒，<span class="hl">絕不逼車、不跟車鬥氣</span>。</li>
+          <li><span class="hl-blue">讓（守禮讓）</span>：把行人、長者、兒童與弱勢車輛當作自己的家人。</li>
+        </ul>
+        <ul>
+          <li><strong>利他 5 守則</strong>：① 轉彎／變換車道<span class="hl">提早打方向燈</span> ② 路口減速禮讓 ③ 不隨意按喇叭嚇人 ④ 夜間會車切回<span class="hl">近光燈</span> ⑤ 禮讓救護車與消防車。</li>
+          <li><strong>關鍵心態</strong>：交通規則只是最低標準，<span class="hl">禮讓與預判</span>才是零事故的護身符。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 區塊 2 & 3 -->
+    <div class="grid-2">
+      <div class="box accent-red">
+        <h2>② 4 大視野死角 ＋ 安全坐姿</h2>
+        <ul>
+          <li><strong>靜體死角</strong>：車體 A/B/C 柱、路邊併排車、樹叢、高牆轉角，<span class="hl">轉彎前多探頭擺頭確認</span>。</li>
+          <li><strong>動體死角</strong>：機車突然從大車旁鑽出、公車停靠站前衝出的行人。</li>
+          <li><strong>大車氣流吸力＆內輪差</strong>：大型車高速經過會產生<span class="hl">側向負壓吸力</span>，轉彎內輪差可達 2–3 公尺，<span class="hl">寧可慢 3 秒也絕不與大車併行</span>。</li>
+          <li><strong>安全坐姿</strong>：頭枕中心對齊耳朵上緣、背部緊貼椅背、雙手自然握方向盤 9 點與 3 點鐘方向、左腳踏穩休息踏板。</li>
+        </ul>
+      </div>
+
+      <div class="box accent-amber">
+        <h2>③ 黃金 0.5 秒：預作煞車＆停等防追撞</h2>
+        <p style="margin-bottom:4px;">一般駕駛從看到危險到踩下煞車需 <strong>0.75～1 秒</strong>；把右腳先移到煞車踏板上方「預作煞車」，可縮短至 <span class="hl">0.5 秒</span>，瞬間省下一個車身以上距離！</p>
+        <table class="table-mini">
+          <thead>
+            <tr><th>目前時速</th><th>每秒前進</th><th>慢 0.5 秒多滑</th><th>慢 1 秒多滑</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>50 km/h（市區）</td><td>13.9 公尺</td><td class="hl">7.0 公尺</td><td>13.9 公尺</td></tr>
+            <tr><td>80 km/h（快速）</td><td>22.2 公尺</td><td class="hl">11.1 公尺</td><td>22.2 公尺</td></tr>
+            <tr><td>100 km/h（國道）</td><td>27.8 公尺</td><td class="hl">13.9 公尺</td><td>27.8 公尺</td></tr>
+          </tbody>
+        </table>
+        <ul style="margin-top:4px;">
+          <li><strong>停等紅燈保命訣</strong>：與前車保留<span class="hl">半個車身以上（看得到前車後輪著地）</span>，並盯緊後照鏡防後方未減速追撞。</li>
+          <li><strong>黃燈原則</strong>：不加速硬闖，遠遠見到綠燈已久即收油門預備煞車。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 區塊 4 -->
+    <div class="box accent-red">
+      <h2>④ 身心狀態紅綠燈：出發前 30 秒自我檢查</h2>
+      <div class="grid-2" style="gap:10px;">
+        <ul>
+          <li><strong>用藥嗜睡地雷</strong>：感冒藥、抗組織胺（過敏藥）、止痛藥、安眠藥、部分降血壓／血糖藥會造成<span class="hl">反應遲鈍與嗜睡</span>，服藥前先看藥袋警語。</li>
+          <li><strong>隔夜宿醉</strong>：昨晚喝太晚，隔天早上血液中仍可能殘留酒精，照樣構成<span class="hl">酒駕與反應變慢</span>。</li>
+          <li><strong>突發疾病警訊</strong>：胸悶、頭暈、視線模糊、低血糖冒冷汗，請<span class="hl">立刻打雙黃燈安全靠邊停車</span>，切勿硬撐。</li>
+        </ul>
+        <ul>
+          <li><strong>疲勞駕駛＆睡眠遲鈍（Sleep Inertia）</strong>：長途開車每 2 小時休息一次；想睡時請進服務區<span class="hl">小憩 10～15 分鐘</span>最有效。</li>
+          <li><span class="hl">醒來不要立刻發車！</span>剛睡醒會有 5～15 分鐘「睡眠遲鈍期」，大腦還沒完全開機，務必<span class="hl">下車走動、洗把臉</span>再上路。</li>
+          <li><strong>情緒紅燈</strong>：剛吵完架、極度生氣或焦慮時，先冷靜 5 分鐘再握方向盤。</li>
+        </ul>
+      </div>
+      <div class="pill-row">
+        <span class="pill red">🔴 紅燈停開：喝酒／宿醉／吃嗜睡藥／眼皮打架／身體不適</span>
+        <span class="pill amber">🟡 黃燈先歇：情緒激動／剛睡醒未滿 10 分鐘／連開滿 2 小時</span>
+        <span class="pill green">🟢 綠燈上路：精神飽滿、情緒平穩、視野清晰</span>
+      </div>
+    </div>
+
+    <!-- 區塊 5 -->
+    <div class="box accent-green">
+      <h2>⑤ 換位思考：有禮還需有讓的 4 大益處</h2>
+      <div class="grid-2" style="gap:10px;">
+        <ul>
+          <li><strong>1. 減少衝突與路怒</strong>：點個頭、閃一下雙黃燈致謝，往往能瞬間化解整條路的火氣。</li>
+          <li><strong>2. 降低肇事與賠償風險</strong>：多讓 3 秒鐘，省下幾個月的跑法院、談和解與修車費。</li>
+        </ul>
+        <ul>
+          <li><strong>3. 保護家人與自己平安</strong>：你讓出的每一步，都是在替自己和對方留一條安全退路。</li>
+          <li><strong>4. 建立良善交通文化</strong>：禮讓會傳染，今天你禮讓路人，明天別人也會禮讓你的家人。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div><strong>道安講習 UNIT 05｜駕駛道德與防禦駕駛</strong>（與前 4 單元去重精簡版）</div>
+      <div>核心口訣：<strong>謙忍讓 ・ 避死角 ・ 預煞 0.5 秒 ・ 累就歇 15 分</strong></div>
+    </div>
+  </div>
+</body>
+</html>
